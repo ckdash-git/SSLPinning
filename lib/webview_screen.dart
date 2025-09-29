@@ -322,7 +322,16 @@ class _MyWebViewState extends State<MyWebView> {
                       final host = challenge.protectionSpace.host;
                       
                       // List of hosts that should be tunneled (not MITM'd) and use system certificate validation
-                      final tunneledHosts = ['outlook.office.com', 'login.microsoftonline.com', 'graph.microsoft.com'];
+                      final tunneledHosts = [
+                        'outlook.office.com', 
+                        'login.microsoftonline.com', 
+                        'graph.microsoft.com',
+                        'res.public.onecdn.static.microsoft',
+                        'static2.sharepointonline.com',
+                        'spoprod-a.akamaihd.net',
+                        'r4.res.outlook.com',
+                        'substrate.office.com'
+                      ];
                       
                       // For tunneled hosts, use system's default certificate validation
                       if (tunneledHosts.contains(host)) {
