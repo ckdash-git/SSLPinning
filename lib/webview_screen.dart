@@ -334,7 +334,12 @@ class _MyWebViewState extends State<MyWebView> {
                         'aadcdn.msftauth.net',
                         'aadcdn.msauth.net',
                         'account.activedirectory.windowsazure.com',
-                        'secure.aadcdn.microsoftonline-p.com'
+                        'secure.aadcdn.microsoftonline-p.com',
+                        'login.live.com',
+                        'browser.events.data.microsoft.com',
+                        // Internal portal IP addresses
+                        '192.168.0.12',
+                        '192.168.3.156'
                       ];
                       
                       // For tunneled hosts, use system's default certificate validation
