@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -24,7 +25,7 @@ import 'certificate_manager.dart';
   // }
 
 
-// Future<void> _setupWkWebviewProxyConfig() async {
+//Future<void> _setupWkWebviewProxyConfig() async {
 
 //    try {
 //     _isProxyConfigured = true;
@@ -205,7 +206,7 @@ class _MyWebViewState extends State<MyWebView> {
 
     final String cpcSessionId = '';
       
-     await WebviewProxyConfig().webivewProxyConfig('192.168.200.17', 
+     await WebviewProxyConfig().webivewProxyConfig('192.168.200.16', 
      '9000',
      'https://ztna15.cpcgw01.cachatto.co.in',
      '1310097',
@@ -313,8 +314,58 @@ class _MyWebViewState extends State<MyWebView> {
               },
                onReceivedServerTrustAuthRequest:
                         (controller, challenge) async {
+                      print('=== Server Trust Challenge ===');
+                      print('Host: ${challenge.protectionSpace.host}');
+                      print('Port: ${challenge.protectionSpace.port}');
+                      print('Protocol: ${challenge.protectionSpace.protocol}');
+                      
+                      final host = challenge.protectionSpace.host;
+                      
+                      // List of hosts that should be tunneled (not MITM'd) and use system certificate validation
+                      final tunneledHosts = ['outlook.office.com', 'login.microsoftonline.com', 'graph.microsoft.com'];
+                      
+                      // For tunneled hosts, use system's default certificate validation
+                      if (tunneledHosts.contains(host)) {
+                        print('Host $host is tunneled - using system certificate validation');
+                        print('Action: PROCEED (system validation)');
+                        print('=== End Server Trust Challenge ===');
+                        return ServerTrustAuthResponse(
+                          action: ServerTrustAuthResponseAction.PROCEED,
+                        );
+                      }
+                      
+                      // For MITM'd hosts (like the gateway), use custom CA validation
+                      final x509 = challenge.protectionSpace.sslCertificate?.x509Certificate;
+                      String? certificatePem;
+                      final derBytes = x509?.encoded; // Uint8List?
+                      if (derBytes != null) {
+                        final base64Cert = base64.encode(derBytes);
+                        certificatePem = '-----BEGIN CERTIFICATE-----\n$base64Cert\n-----END CERTIFICATE-----';
+                        print('Certificate PEM length: ${certificatePem.length}');
+                        print('Certificate subject: ${x509?.subject}');
+                        print('Certificate issuer: ${x509?.issuer}');
+                      } else {
+                        print('No certificate data available');
+                      }
+                      
+                      bool isTrusted = false;
+                      if (certificatePem != null) {
+                        print('Validating certificate for host: $host using custom CA');
+                        isTrusted = await CertificateManager.instance.validateCertificate(
+                          host,
+                          certificatePem,
+                        );
+                        print('Certificate validation result: $isTrusted');
+                      }
+                      
+                      print('Action: ${isTrusted ? "PROCEED" : "CANCEL"}');
+                      print('=== End Server Trust Challenge ===');
+                      
                       return ServerTrustAuthResponse(
-                          action: ServerTrustAuthResponseAction.PROCEED);
+                        action: isTrusted
+                            ? ServerTrustAuthResponseAction.PROCEED
+                            : ServerTrustAuthResponseAction.CANCEL,
+                      );
 
             },
             ),

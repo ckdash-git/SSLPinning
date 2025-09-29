@@ -8,6 +8,7 @@ void main() async {
   
   // Initialize certificate manager
   await CertificateManager.instance.initialize();
+  await CertificateManager.instance.setupCustomCertificateValidation();
   
   runApp(const MyApp());
 }
