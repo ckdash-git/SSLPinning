@@ -330,7 +330,11 @@ class _MyWebViewState extends State<MyWebView> {
                         'static2.sharepointonline.com',
                         'spoprod-a.akamaihd.net',
                         'r4.res.outlook.com',
-                        'substrate.office.com'
+                        'substrate.office.com',
+                        'aadcdn.msftauth.net',
+                        'aadcdn.msauth.net',
+                        'account.activedirectory.windowsazure.com',
+                        'secure.aadcdn.microsoftonline-p.com'
                       ];
                       
                       // For tunneled hosts, use system's default certificate validation
